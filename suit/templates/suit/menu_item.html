@@ -1,18 +1,38 @@
 {% load i18n %}
-<li class="{{ parent_item.is_active|yesno:' active,' }}{{ parent_item.children|yesno:' has-children,' }}">
+<li class="relative" {% if parent_item.children %}x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false"{% endif %}>
     <a href="{{ parent_item.url }}"
-            {{ parent_item.target_blank|yesno:' target=_blank,' }}>{% if suit_layout == 'vertical' %}<i class="{% firstof parent_item.icon 'fa fa-chevron-right' %}"></i>{% endif %}{% trans parent_item.label|capfirst %}
+       {{ parent_item.target_blank|yesno:' target=_blank,' }}
+       class="flex items-center space-x-2 px-4 py-3 text-sm font-medium text-gray-200 rounded-md transition-colors {% if parent_item.is_active %}bg-dark-700 text-white{% else %}hover:bg-dark-700 hover:text-white{% endif %}">
+        {% if suit_layout == 'vertical' and parent_item.icon %}
+            <i class="{% firstof parent_item.icon 'fa fa-chevron-right' %} w-4"></i>
+        {% endif %}
+        <span>{% trans parent_item.label|capfirst %}</span>
+        {% if parent_item.children %}
+            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+        {% endif %}
     </a>
+
     {% if parent_item.children %}
         {% if not parent_item.is_active or suit_layout == 'vertical' %}
-            <ul class="sub-nav">
+            <div x-show="open"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-95"
+                 class="absolute left-0 mt-1 w-56 dropdown-content"
+                 style="display: none;">
                 {% for child_item in parent_item.children %}
-                    <li{{ child_item.is_active|yesno:' class=active,' }}>
-                        <a href="{{ child_item.url }}"
-                                {{ child_item.target_blank|yesno:' target=_blank,' }}>{{ child_item.label }}</a>
-                    </li>
+                    <a href="{{ child_item.url }}"
+                       {{ child_item.target_blank|yesno:' target=_blank,' }}
+                       class="dropdown-item {% if child_item.is_active %}bg-primary-50 text-primary-700{% endif %}">
+                        {{ child_item.label }}
+                    </a>
                 {% endfor %}
-            </ul>
+            </div>
         {% endif %}
     {% endif %}
 </li>

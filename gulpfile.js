@@ -1,32 +1,30 @@
 'use strict';
 
-var gulp = require('gulp');
-var sass = require('gulp-sass');
-var browserSync = require('browser-sync');
-var reload = browserSync.reload;
-var autoprefixer = require('gulp-autoprefixer');
-var plumber = require('gulp-plumber');
+const gulp = require('gulp');
+const postcss = require('gulp-postcss');
+const browserSync = require('browser-sync');
+const reload = browserSync.reload;
+const plumber = require('gulp-plumber');
 
-var config = {
+const config = {
     djangoHost: 'localhost',
     djangoPort: 8000,
     jsPort: 8001,
-    watchSassFiles: 'suit/sass/**/*.scss',
+    watchCssFiles: 'suit/css/**/*.css',
     cssOutputDir: 'suit/static/suit/css/',
     watchHtmlFiles: [
         'suit/templates/**/*.html',
         'demo/demo/templates/**/*.html'
-    ]
+    ],
+    watchJsFiles: 'suit/static/suit/js/**/*.js'
 };
 
 gulp.task('styles', function () {
-    return gulp.src(config.watchSassFiles)
+    return gulp.src('suit/css/main.css')
         .pipe(plumber())
-        .pipe(sass({outputStyle: 'compact'})).on('error', sass.logError)
-        .pipe(autoprefixer({browsers: ['last 2 version', '> 5%']}))
+        .pipe(postcss())
         .pipe(gulp.dest(config.cssOutputDir))
-        .pipe(reload({stream: true}))
-        ;
+        .pipe(reload({stream: true}));
 });
 
 gulp.task('watch', function () {
@@ -42,8 +40,9 @@ gulp.task('watch', function () {
         }
     });
 
-    gulp.watch(config.watchSassFiles, ['styles']);
+    gulp.watch(config.watchCssFiles, gulp.series('styles'));
     gulp.watch(config.watchHtmlFiles).on('change', reload);
+    gulp.watch(config.watchJsFiles).on('change', reload);
 });
 
-gulp.task('default', ['styles', 'watch']);
+gulp.task('default', gulp.series('styles', 'watch'));

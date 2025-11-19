@@ -47,8 +47,7 @@ def get_related_field(name, short_description=None, admin_order_field=None, admi
 
     getter.admin_order_field = admin_order_field or name
     getter.short_description = short_description or related_names[-1].title().replace('_', ' ')
-    if as_link:
-        getter.allow_tags = True
+    # Note: allow_tags was removed in Django 5.0. Use mark_safe() directly in the getter function instead.
     return getter
 
 
@@ -96,7 +95,11 @@ class RelatedFieldAdmin(admin.ModelAdmin):
             except models.FieldDoesNotExist:
                 continue
 
-            if isinstance(field.remote_field, models.ManyToOneRel):
+            # Django 5.0+ compatible check for many-to-one relationship
+            if hasattr(field, 'many_to_one') and field.many_to_one:
+                select_related.append(field_name)
+            elif hasattr(field, 'remote_field') and isinstance(field.remote_field, models.ManyToOneRel):
+                # Fallback for older Django versions
                 select_related.append(field_name)
 
         return qs.select_related(*select_related)

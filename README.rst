@@ -6,9 +6,17 @@ Django Suit
 
 Django Suit is alternative theme/skin/extension for `Django <http://www.djangoproject.com>`_ administration interface.
 
+**Note**: This is a Django 5.0+ compatible fork. For Django 4.x and earlier, please use the original django-suit package.
+
 * Project home: http://djangosuit.com/
 * Live demo v1: http://djangosuit.com/admin/
 * Live demo v2.0 alpha 1: http://v2.djangosuit.com/admin/
+
+Compatibility
+=============
+
+* Django 5.0, 5.1, 5.2
+* Python 3.8, 3.9, 3.10, 3.11, 3.12
 
 
 License

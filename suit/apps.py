@@ -20,6 +20,7 @@ SUIT_FORM_SIZE_FULL = (SUIT_FORM_SIZE_LABEL, 'col-xs-12 col-sm-9 col-md-10')
 class DjangoSuitConfig(AppConfig):
     name = 'suit'
     verbose_name = 'Django Suit'
+    default_auto_field = 'django.db.models.BigAutoField'
     django_version = get_version()
     version = VERSION
 
